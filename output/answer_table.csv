@@ -1,0 +1,13 @@
+question,metric,answer,query
+1,Delivered orders after cleaning (all 16 weeks),316981,COUNT(*) from cleaned delivered orders
+2,Net GMV by city since launch,"[{'city_store': 'Bengaluru', 'gross_gmv': 32768928.7, 'refunds': 645156.96, 'net_gmv': 32123771.74}, {'city_store': 'Mumbai', 'gross_gmv': 29750190.0, 'refunds': 586162.51, 'net_gmv': 29164027.49}, {'city_store': 'Gurugram', 'gross_gmv': 17351666.92, 'refunds': 334294.26, 'net_gmv': 17017372.66}, {'city_store': 'Hyderabad', 'gross_gmv': 17133019.82, 'refunds': 317167.3, 'net_gmv': 16815852.52}]","SUM(gmv_abs) - SUM(refund_gmv), since launch, by city"
+3,Night orders share since launch (%),16.890390615106547,100 * COUNTIF(hour_band='Night') / COUNT(*)
+4,Average GMV: night vs day since launch,"{'night': 475.07597246362, 'day': 575.3007707278557}",AVG(gmv_abs) by hour_band
+5,On-time %: night vs day,"{'Day': 66.58401612378188, 'Night': 80.31216985311659}","(delivered_minutes <= promised_minutes), AVG"
+6,Contribution margin per order: night vs day,"{'Day': 94.88986403108399, 'Night': -24.355441093276088}",(net revenue - rider - packaging - allocated store cost) / orders
+7,City with most negative night CM/order,Gurugram,-25.37716761225317
+8,Night repeat rate (%),85.71587867975022,night customers with COUNT(orders)>=2 / all night customers
+9,Refund rate: night vs day (%),"{'Day': 1.8103980846462953, 'Night': 2.7187524107068235}",SUM(refund_gmv) / SUM(gmv_abs)
+10,Duplicate order rows removed,3702,COUNT(*) - COUNT(DISTINCT order_id)
+11,Raw rows with UTC timestamps,102224,COUNT rows where created_at ends Z or source_system='legacy_pos'
+12,Experiment: night orders per assigned user,"{'control': 0.6501291742416994, 'free_delivery': 0.74670584889563}",night delivered order count / assigned users; % lift

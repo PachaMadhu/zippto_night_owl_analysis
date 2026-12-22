@@ -1,0 +1,114 @@
+[
+  {
+    "question":"1",
+    "metric":"Delivered orders after cleaning (all 16 weeks)",
+    "answer":316981,
+    "query":"COUNT(*) from cleaned delivered orders"
+  },
+  {
+    "question":"2",
+    "metric":"Net GMV by city since launch",
+    "answer":[
+      {
+        "city_store":"Bengaluru",
+        "gross_gmv":32768928.6999999993,
+        "refunds":645156.96,
+        "net_gmv":32123771.7399999984
+      },
+      {
+        "city_store":"Mumbai",
+        "gross_gmv":29750190.0,
+        "refunds":586162.51,
+        "net_gmv":29164027.4899999984
+      },
+      {
+        "city_store":"Gurugram",
+        "gross_gmv":17351666.9200000018,
+        "refunds":334294.26,
+        "net_gmv":17017372.6600000001
+      },
+      {
+        "city_store":"Hyderabad",
+        "gross_gmv":17133019.8200000003,
+        "refunds":317167.3,
+        "net_gmv":16815852.5199999996
+      }
+    ],
+    "query":"SUM(gmv_abs) - SUM(refund_gmv), since launch, by city"
+  },
+  {
+    "question":"3",
+    "metric":"Night orders share since launch (%)",
+    "answer":16.8903906151,
+    "query":"100 * COUNTIF(hour_band='Night') \/ COUNT(*)"
+  },
+  {
+    "question":"4",
+    "metric":"Average GMV: night vs day since launch",
+    "answer":{
+      "night":475.0759724636,
+      "day":575.3007707279
+    },
+    "query":"AVG(gmv_abs) by hour_band"
+  },
+  {
+    "question":"5",
+    "metric":"On-time %: night vs day",
+    "answer":{
+      "Day":66.5840161238,
+      "Night":80.3121698531
+    },
+    "query":"(delivered_minutes <= promised_minutes), AVG"
+  },
+  {
+    "question":"6",
+    "metric":"Contribution margin per order: night vs day",
+    "answer":{
+      "Day":94.8898640311,
+      "Night":-24.3554410933
+    },
+    "query":"(net revenue - rider - packaging - allocated store cost) \/ orders"
+  },
+  {
+    "question":"7",
+    "metric":"City with most negative night CM\/order",
+    "answer":"Gurugram",
+    "query":-25.3771676123
+  },
+  {
+    "question":"8",
+    "metric":"Night repeat rate (%)",
+    "answer":85.7158786798,
+    "query":"night customers with COUNT(orders)>=2 \/ all night customers"
+  },
+  {
+    "question":"9",
+    "metric":"Refund rate: night vs day (%)",
+    "answer":{
+      "Day":1.8103980846,
+      "Night":2.7187524107
+    },
+    "query":"SUM(refund_gmv) \/ SUM(gmv_abs)"
+  },
+  {
+    "question":"10",
+    "metric":"Duplicate order rows removed",
+    "answer":3702,
+    "query":"COUNT(*) - COUNT(DISTINCT order_id)"
+  },
+  {
+    "question":"11",
+    "metric":"Raw rows with UTC timestamps",
+    "answer":102224,
+    "query":"COUNT rows where created_at ends Z or source_system='legacy_pos'"
+  },
+  {
+    "question":"12",
+    "metric":"Experiment: night orders per assigned user",
+    "answer":{
+      "control":0.6501291742,
+      "free_delivery":0.7467058489
+    },
+    "query":"night delivered order count \/ assigned users; % lift"
+  }
+]

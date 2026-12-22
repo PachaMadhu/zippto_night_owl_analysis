@@ -1,0 +1,8 @@
+metric,count
+Raw rows,340249
+UTC timestamp rows,102224
+Duplicate order rows removed,3702
+Test rows removed,917
+Cancelled rows removed,8793
+Cleaned delivered rows,316981
+Rows by cleaned city variants,4

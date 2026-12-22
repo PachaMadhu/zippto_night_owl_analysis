@@ -1,0 +1,17 @@
+{
+  "frequency_ttest_p": 1.6609750493178304e-10,
+  "frequency_diff": 0.0965766746539306,
+  "frequency_lift_pct": 14.854997818945147,
+  "conversion_diff_pct_points": 0.3530997532200236,
+  "conversion_p": 0.37726161867984087,
+  "conversion_ci_low_pct_points": -0.43070496866715013,
+  "conversion_ci_high_pct_points": 1.1369044751071973,
+  "aov": {
+    "control": 474.54272205460296,
+    "free_delivery": 475.5359407134696
+  },
+  "margin_per_assigned_user": {
+    "control": -7.211598105475112,
+    "free_delivery": -26.728831377351376
+  }
+}
