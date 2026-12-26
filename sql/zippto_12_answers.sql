@@ -1,6 +1,7 @@
 /* Zippto Night Owl - 12 answer queries
    Run on cleaned_delivered_orders.csv or import it as cleaned_delivered_orders.
-   Replace the launch date below if the reporting window changes.
+   Night is 00:00:00 through 03:59:59 IST (hour >= 0 and hour < 4).
+   Since-launch data has already been filtered to 28 September 2026 onward.
 */
 
 -- 1. Delivered orders after cleaning (all 16 weeks)
@@ -8,11 +9,11 @@ SELECT COUNT(*) AS delivered_orders
 FROM cleaned_delivered_orders;
 
 -- 2. Net GMV by city since launch, ranked
-SELECT city_store AS city,
-       SUM(gmv_abs) - SUM(refund_gmv) AS net_gmv
+SELECT city,
+       SUM(net_gmv) AS net_gmv
 FROM cleaned_delivered_orders
 WHERE is_since_launch = 1
-GROUP BY city_store
+GROUP BY city
 ORDER BY net_gmv DESC;
 
 -- 3. Night order share since launch
@@ -41,11 +42,11 @@ WHERE is_since_launch = 1
 GROUP BY hour_band;
 
 -- 7. City with the most negative night contribution margin per order
-SELECT city_store AS city,
+SELECT city,
        SUM(contribution_margin) / COUNT(*) AS cm_per_night_order
 FROM cleaned_delivered_orders
 WHERE is_since_launch = 1 AND hour_band = 'Night'
-GROUP BY city_store
+GROUP BY city
 ORDER BY cm_per_night_order ASC
 LIMIT 1;
 

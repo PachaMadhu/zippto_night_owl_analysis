@@ -1,0 +1,8 @@
+issue,before,rows_affected,after,fix
+Duplicate order IDs,340249,3702,336547,Keep the first row for each order_id.
+Test orders,336547,900,335647,Exclude rows flagged is_test.
+Cancelled orders,335647,8661,326986,Exclude CANCELLED status.
+Mixed UTC and IST timestamps,340249,102224,340249,Convert Z/legacy_pos timestamps to Asia/Kolkata before deriving date and hour.
+Noncanonical city spellings,340249,102359,340249,13 raw spellings are trimmed and mapped to 4 canonical city names; no rows are dropped.
+Refund transactions,10128,10128,0,"10,005 eligible refund rows remain after deduplication/test/cancel filtering; all match delivered orders and are subtracted from net GMV. Refund transactions are excluded from the delivered-order denominator."
+Negative refund GMV,10128,10128,0,"Convert negative refund GMV to its positive magnitude, then subtract it from the matched delivered order."

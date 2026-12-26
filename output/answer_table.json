@@ -3,44 +3,44 @@
     "question":"1",
     "metric":"Delivered orders after cleaning (all 16 weeks)",
     "answer":316981,
-    "query":"COUNT(*) from cleaned delivered orders"
+    "query":"SELECT COUNT(*) FROM cleaned_delivered_orders;"
   },
   {
     "question":"2",
     "metric":"Net GMV by city since launch",
     "answer":[
       {
-        "city_store":"Bengaluru",
+        "city":"Bengaluru",
         "gross_gmv":32768928.6999999993,
         "refunds":645156.96,
         "net_gmv":32123771.7399999984
       },
       {
-        "city_store":"Mumbai",
+        "city":"Mumbai",
         "gross_gmv":29750190.0,
         "refunds":586162.51,
         "net_gmv":29164027.4899999984
       },
       {
-        "city_store":"Gurugram",
+        "city":"Gurugram",
         "gross_gmv":17351666.9200000018,
         "refunds":334294.26,
         "net_gmv":17017372.6600000001
       },
       {
-        "city_store":"Hyderabad",
+        "city":"Hyderabad",
         "gross_gmv":17133019.8200000003,
         "refunds":317167.3,
         "net_gmv":16815852.5199999996
       }
     ],
-    "query":"SUM(gmv_abs) - SUM(refund_gmv), since launch, by city"
+    "query":"SELECT city, SUM(net_gmv) AS net_gmv FROM cleaned_delivered_orders WHERE is_since_launch = TRUE GROUP BY city ORDER BY net_gmv DESC;"
   },
   {
     "question":"3",
     "metric":"Night orders share since launch (%)",
     "answer":16.8903906151,
-    "query":"100 * COUNTIF(hour_band='Night') \/ COUNT(*)"
+    "query":"SELECT 100.0 * COUNT(*) FILTER (WHERE hour_band = 'Night') \/ COUNT(*) FROM cleaned_delivered_orders WHERE is_since_launch = TRUE;"
   },
   {
     "question":"4",
@@ -49,7 +49,7 @@
       "night":475.0759724636,
       "day":575.3007707279
     },
-    "query":"AVG(gmv_abs) by hour_band"
+    "query":"SELECT hour_band, AVG(gmv_abs) AS average_gmv FROM cleaned_delivered_orders WHERE is_since_launch = TRUE GROUP BY hour_band;"
   },
   {
     "question":"5",
@@ -58,7 +58,7 @@
       "Day":66.5840161238,
       "Night":80.3121698531
     },
-    "query":"(delivered_minutes <= promised_minutes), AVG"
+    "query":"SELECT hour_band, 100.0 * AVG(CASE WHEN delivered_minutes <= promised_minutes THEN 1.0 ELSE 0.0 END) AS on_time_pct FROM cleaned_delivered_orders WHERE is_since_launch = TRUE GROUP BY hour_band;"
   },
   {
     "question":"6",
@@ -67,19 +67,19 @@
       "Day":94.8898640311,
       "Night":-24.3554410933
     },
-    "query":"(net revenue - rider - packaging - allocated store cost) \/ orders"
+    "query":"SELECT hour_band, SUM(contribution_margin) \/ COUNT(*) AS cm_per_order FROM cleaned_delivered_orders WHERE is_since_launch = TRUE GROUP BY hour_band;"
   },
   {
     "question":"7",
     "metric":"City with most negative night CM\/order",
-    "answer":"Gurugram",
-    "query":-25.3771676123
+    "answer":"Hyderabad",
+    "query":"SELECT city, SUM(contribution_margin) \/ COUNT(*) AS cm_per_night_order FROM cleaned_delivered_orders WHERE is_since_launch = TRUE AND hour_band = 'Night' GROUP BY city ORDER BY cm_per_night_order LIMIT 1;"
   },
   {
     "question":"8",
     "metric":"Night repeat rate (%)",
     "answer":85.7158786798,
-    "query":"night customers with COUNT(orders)>=2 \/ all night customers"
+    "query":"WITH n AS (SELECT customer_id, COUNT(*) AS night_orders FROM cleaned_delivered_orders WHERE is_since_launch = TRUE AND hour_band = 'Night' GROUP BY customer_id) SELECT 100.0 * COUNT(*) FILTER (WHERE night_orders >= 2) \/ COUNT(*) FROM n;"
   },
   {
     "question":"9",
@@ -88,27 +88,28 @@
       "Day":1.8103980846,
       "Night":2.7187524107
     },
-    "query":"SUM(refund_gmv) \/ SUM(gmv_abs)"
+    "query":"SELECT hour_band, 100.0 * SUM(refund_gmv) \/ SUM(gmv_abs) AS refund_rate_pct FROM cleaned_delivered_orders WHERE is_since_launch = TRUE GROUP BY hour_band;"
   },
   {
     "question":"10",
     "metric":"Duplicate order rows removed",
     "answer":3702,
-    "query":"COUNT(*) - COUNT(DISTINCT order_id)"
+    "query":"SELECT COUNT(*) - COUNT(DISTINCT order_id) AS duplicate_rows_removed FROM raw_orders;"
   },
   {
     "question":"11",
     "metric":"Raw rows with UTC timestamps",
     "answer":102224,
-    "query":"COUNT rows where created_at ends Z or source_system='legacy_pos'"
+    "query":"SELECT COUNT(*) FROM raw_orders WHERE created_at LIKE '%Z' OR source_system = 'legacy_pos';"
   },
   {
     "question":"12",
-    "metric":"Experiment: night orders per assigned user",
+    "metric":"Experiment: night orders per assigned user and lift",
     "answer":{
       "control":0.6501291742,
-      "free_delivery":0.7467058489
+      "free_delivery":0.7467058489,
+      "lift_pct":14.8549978189
     },
-    "query":"night delivered order count \/ assigned users; % lift"
+    "query":"WITH n AS (SELECT customer_id, COUNT(*) AS night_orders FROM cleaned_delivered_orders WHERE is_since_launch = TRUE AND hour_band = 'Night' GROUP BY customer_id), u AS (SELECT a.customer_id, a.experiment_group, COALESCE(n.night_orders, 0) AS night_orders FROM experiment_assignment a LEFT JOIN n USING (customer_id)), s AS (SELECT experiment_group, AVG(night_orders) AS orders_per_assigned_user FROM u GROUP BY experiment_group) SELECT s.*, 100.0 * (MAX(CASE WHEN experiment_group = 'free_delivery' THEN orders_per_assigned_user END) OVER () \/ MAX(CASE WHEN experiment_group = 'control' THEN orders_per_assigned_user END) OVER () - 1) AS lift_pct FROM s;"
   }
 ]

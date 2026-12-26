@@ -2,7 +2,16 @@ metric,count
 Raw rows,340249
 UTC timestamp rows,102224
 Duplicate order rows removed,3702
-Test rows removed,917
-Cancelled rows removed,8793
+Test rows removed,900
+Raw test-flagged rows,917
+Cancelled rows removed,8661
+Raw cancelled rows,8793
+Raw refund rows,10128
+Negative-GMV refund rows,10128
+Refund rows,10005
+Matched refund rows,10005
+Unmatched refund rows,0
 Cleaned delivered rows,316981
-Rows by cleaned city variants,4
+Raw city spellings,13
+Canonical city names,4
+Rows with city spelling normalized,102359
